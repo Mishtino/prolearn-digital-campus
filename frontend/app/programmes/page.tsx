@@ -1,0 +1,3 @@
+import ProgrammeCatalogue from "../../components/ProgrammeCatalogue";
+export const metadata={title:"Programme explorer | Prolearn Institute"};
+export default function Page(){return <main id="main"><section className="hero interior"><p className="eyebrow">ACADEMIC DISCOVERY</p><h1>Find your future.</h1><p>Explore our proposed academic portfolio by school, subject and qualification type.</p></section><aside className="notice">Planning-stage catalogue only. Programmes, qualification titles and admissions remain subject to regulatory approval. Applications are not open.</aside><section><ProgrammeCatalogue/></section></main>}
