@@ -1,0 +1,10 @@
+BEGIN;
+CREATE SCHEMA student_records;
+REVOKE ALL ON SCHEMA student_records FROM PUBLIC;
+CREATE TABLE student_records.students (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), principal_id uuid NOT NULL UNIQUE REFERENCES identity.principals(id), student_number text NOT NULL UNIQUE CHECK(student_number ~ '^[A-Z0-9-]{4,32}$'), created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE student_records.enrolments (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), student_id uuid NOT NULL REFERENCES student_records.students(id), programme_id bigint NOT NULL REFERENCES academic.programmes(id), application_id uuid UNIQUE REFERENCES admissions.applications(id), status text NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','active','suspended','completed','withdrawn')), created_at timestamptz NOT NULL DEFAULT now());
+CREATE UNIQUE INDEX enrolments_current_unique ON student_records.enrolments(student_id,programme_id) WHERE status IN ('pending','active','suspended');
+ALTER TABLE student_records.students ENABLE ROW LEVEL SECURITY;
+ALTER TABLE student_records.enrolments ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON ALL TABLES IN SCHEMA student_records FROM PUBLIC;
+COMMIT;
