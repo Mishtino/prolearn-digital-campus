@@ -1,0 +1,2 @@
+-- All columns must be true on fresh staging.
+SELECT NOT has_schema_privilege('prolearn_catalogue_reader','learning','USAGE') AS schema_isolated, NOT has_table_privilege('prolearn_catalogue_reader','learning.modules','SELECT') AS modules_private, NOT has_table_privilege('prolearn_catalogue_reader','learning.units','INSERT') AS units_write_blocked, (SELECT count(*)=2 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='learning' AND c.relkind='r' AND c.relrowsecurity) AS rls_enabled, (SELECT count(*)=0 FROM learning.units) AS no_content;
