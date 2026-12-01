@@ -13,6 +13,7 @@ export async function POST(request:Request){
  try{const raw=await request.text();if(raw.length>2048)return reply(413,{error:"Too large"});const d=JSON.parse(raw);const sql=neon(url);
  if(d?.action==="enrol"&&typeof d.studentNumber==="string"&&/^[A-Z0-9-]{4,32}$/.test(d.studentNumber)&&typeof d.programmeId==="string"&&/^\d{1,18}$/.test(d.programmeId)){const rows=await sql`SELECT student_records.admin_enrol(${a.issuer},${a.subject},${d.studentNumber},${d.programmeId}::bigint) AS id`;return reply(201,{id:rows[0].id,status:"pending"});}
  const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+ if(d?.action==="status"&&typeof d.enrolmentId==="string"&&uuid.test(d.enrolmentId)&&typeof d.expected==="string"&&typeof d.next==="string"&&["pending","active","suspended"].includes(d.expected)&&["active","suspended","completed","withdrawn"].includes(d.next)){const rows=await sql`SELECT student_records.admin_enrolment_status(${a.issuer},${a.subject},${d.enrolmentId}::uuid,${d.expected},${d.next}) AS changed`;return rows[0]?.changed===true?reply(200,{saved:true}):reply(409,{error:"Status changed or enrolment missing"});}
  if(d?.action==="roster"&&typeof d.classId==="string"&&uuid.test(d.classId)&&typeof d.enrolmentId==="string"&&uuid.test(d.enrolmentId)){await sql`SELECT teaching.admin_add_roster(${a.issuer},${a.subject},${d.classId}::uuid,${d.enrolmentId}::uuid)`;return reply(200,{saved:true});}
  return reply(400,{error:"Invalid request"});}catch{return reply(400,{error:"Operation failed"});}
 }
