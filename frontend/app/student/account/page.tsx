@@ -1,3 +1,4 @@
+import { loadStudentProfile, type StudentProfile } from "../../../lib/student-profile";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { verifyAccessToken } from "../../../lib/verify-identity";
@@ -10,5 +11,8 @@ export default async function StudentAccount(){
   const token=(await cookies()).get("__Host-prolearn-student")?.value;
   const identity=token?await verifyAccessToken(token):null;
   if(!identity || !await authorizeStudent(identity))redirect("/student/sign-in");
-  return <main><section><h1>Student account</h1><p>Your student identity has been verified.</p><p>Personal academic records are not yet connected to this account.</p><StudentLogout/></section></main>;
+  let profile: StudentProfile|null = null;
+  let unavailable = false;
+  try { profile = await loadStudentProfile(identity); } catch { unavailable = true; }
+  return <main><section><h1>Student account</h1><p>Your student identity has been verified.</p>{unavailable ? <p role="status">Student records are temporarily unavailable.</p> : profile ? <><p>Student number: {profile.studentNumber}</p><h2>Enrolments</h2>{profile.enrolments.length ? <ul>{profile.enrolments.map((e,i)=><li key={i}>Programme {e.programmeId}: {e.status}</li>)}</ul> : <p>No enrolments recorded.</p>}</> : <p>No student record has been linked to your account. Contact student services.</p>}<StudentLogout/></section></main>;
 }
