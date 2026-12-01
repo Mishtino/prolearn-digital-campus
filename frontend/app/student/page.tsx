@@ -15,6 +15,6 @@ export default function StudentPortal() {
  <section id="courses"><h2>My courses</h2><div className={styles.grid}>{modules.map(m=><article key={m.code}><small>{m.code}</small><h3><Link href={"/student/courses/"+m.code}>{m.title}</Link></h3><label>{m.progress}% complete <progress max={100} value={m.progress}/></label></article>)}</div></section>
  <section id="timetable"><h2>Weekly timetable</h2><p><Link href="/student/timetable">Open full weekly timetable and deadlines</Link></p><div className={styles.grid}><article><small>Monday · 09:00</small><h3>Computing Fundamentals</h3><p>Sample lecture · Room A1</p></article><article><small>Wednesday · 11:00</small><h3>Applied Mathematics</h3><p>Sample tutorial · Room B2</p></article></div></section>
  <section id="results"><h2>Academic results</h2><p><Link href="/student/results">View academic records and transcript information</Link></p><p>No published results in this demonstration. Live results require authenticated access and institutional approval.</p></section>
- <section id="finance"><h2>Student finance</h2><p>No live balance or payment facility is available in this demonstration.</p></section>
+ <section id="finance"><h2>Student finance</h2><p><Link href="/student/finance">View fee statements and payment history</Link></p><p>No live balance or payment facility is available in this demonstration.</p></section>
  </div></main>;
 }
