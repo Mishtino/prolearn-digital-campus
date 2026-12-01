@@ -15,7 +15,7 @@ export default function AdminLogin() {
         body:JSON.stringify({email:data.get("email"),password:data.get("password")})
       });
       form.reset();
-      if(response.ok){window.location.assign("/admin");return;}
+      if(response.ok){window.location.assign("/admin/mfa");return;}
       setMessage(response.status===503?"Administrator access is not available yet.":"Unable to sign in. Contact your system administrator if the problem continues.");
     }catch{form.reset();setMessage("Connection unavailable. Please try again.");}
     finally{setBusy(false);}
