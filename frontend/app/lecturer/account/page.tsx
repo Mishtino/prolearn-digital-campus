@@ -1,3 +1,4 @@
+import PersonalTimetable from "../../../components/PersonalTimetable";
 import LecturerLogout from "../../../components/LecturerLogout";
 import {cookies} from "next/headers";
 import {redirect} from "next/navigation";
@@ -12,5 +13,5 @@ export default async function Page(){
  if(!identity||!await authorizeLecturer(identity))redirect("/lecturer/sign-in");
  let classes;
  try{classes=await assignedClasses(identity);}catch{return <main><h1>My teaching classes</h1><LecturerLogout/><p role="alert">Class records are temporarily unavailable.</p></main>;}
- return <main><section><h1>My teaching classes</h1><LecturerLogout/>{classes.length===0?<p>No classes assigned.</p>:<ul>{classes.map(c=><li key={String(c.class_id)}><strong>{String(c.code)}</strong> — {String(c.title)}</li>)}</ul>}</section></main>;
+ return <main><section><h1>My teaching classes</h1><LecturerLogout/>{classes.length===0?<p>No classes assigned.</p>:<ul>{classes.map(c=><li key={String(c.class_id)}><strong>{String(c.code)}</strong> — {String(c.title)}</li>)}</ul>}</section><PersonalTimetable role="lecturer"/></main>;
 }
