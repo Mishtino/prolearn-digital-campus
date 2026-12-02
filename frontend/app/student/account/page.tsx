@@ -1,3 +1,4 @@
+import PersonalTimetable from "../../../components/PersonalTimetable";
 import { loadStudentProfile, type StudentProfile } from "../../../lib/student-profile";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -14,5 +15,5 @@ export default async function StudentAccount(){
   let profile: StudentProfile|null = null;
   let unavailable = false;
   try { profile = await loadStudentProfile(identity); } catch { unavailable = true; }
-  return <main><section><h1>Student account</h1><p>Your student identity has been verified.</p>{unavailable ? <p role="status">Student records are temporarily unavailable.</p> : profile ? <><p>Student number: {profile.studentNumber}</p><h2>Enrolments</h2>{profile.enrolments.length ? <ul>{profile.enrolments.map((e,i)=><li key={i}>Programme {e.programmeId}: {e.status}</li>)}</ul> : <p>No enrolments recorded.</p>}</> : <p>No student record has been linked to your account. Contact student services.</p>}<StudentLogout/></section></main>;
+  return <main><section><h1>Student account</h1><p>Your student identity has been verified.</p>{unavailable ? <p role="status">Student records are temporarily unavailable.</p> : profile ? <><p>Student number: {profile.studentNumber}</p><h2>Enrolments</h2>{profile.enrolments.length ? <ul>{profile.enrolments.map((e,i)=><li key={i}>Programme {e.programmeId}: {e.status}</li>)}</ul> : <p>No enrolments recorded.</p>}</> : <p>No student record has been linked to your account. Contact student services.</p>}<StudentLogout/></section><PersonalTimetable role="student"/></main>;
 }
