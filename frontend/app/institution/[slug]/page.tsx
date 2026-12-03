@@ -1,3 +1,4 @@
+import NewsCentre from "../../../components/NewsCentre";
 import CampusModel from "../../../components/CampusModel";
 import {notFound} from "next/navigation";
 const pages = {
@@ -11,4 +12,4 @@ news:{title:"News and updates",label:"Institutional development",intro:"Follow t
 type Slug=keyof typeof pages;
 export function generateStaticParams(){return Object.keys(pages).map(slug=>({slug}));}
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}){const {slug}=await params;return {title:Object.hasOwn(pages,slug)?pages[slug as Slug].title+" | Prolearn Institute":"Prolearn Institute"};}
-export default async function Page({params}:{params:Promise<{slug:string}>}){const {slug}=await params;if(!Object.hasOwn(pages,slug))notFound();const p=pages[slug as Slug];return <main id="main"><section className="hero interior"><p className="eyebrow">{p.label}</p><h1>{p.title}</h1><p>{p.intro}</p></section><aside className="notice">Institution in development · Projected launch 2030 · Subject to approvals</aside>{slug==="campus"&&<section><CampusModel/></section>}<section className="detail-grid">{p.sections.map(([title,body])=><article key={title}><h2>{title}</h2><p>{body}</p></article>)}</section><section><a className="cta" href="/">Return to homepage</a></section></main>;}
+export default async function Page({params}:{params:Promise<{slug:string}>}){const {slug}=await params;if(!Object.hasOwn(pages,slug))notFound();const p=pages[slug as Slug];return <main id="main"><section className="hero interior"><p className="eyebrow">{p.label}</p><h1>{p.title}</h1><p>{p.intro}</p></section><aside className="notice">Institution in development · Projected launch 2030 · Subject to approvals</aside>{slug==="campus"&&<section><CampusModel/></section>}{slug==="news"&&<section><NewsCentre/></section>}<section className="detail-grid">{p.sections.map(([title,body])=><article key={title}><h2>{title}</h2><p>{body}</p></article>)}</section><section><a className="cta" href="/">Return to homepage</a></section></main>;}
