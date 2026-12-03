@@ -4,7 +4,7 @@ import styles from "./portal.module.css";
 
 export const metadata: Metadata = { title: "Student Portal | Prolearn", robots: { index: false, follow: false } };
 const modules = [{code:"ICT101",title:"Computing Fundamentals",progress:75},{code:"MAT101",title:"Applied Mathematics",progress:40},{code:"COM101",title:"Academic Communication",progress:60}];
-const sections = [["overview","Overview"],["courses","My courses"],["timetable","Timetable"],["results","Results"],["finance","Finance"]] as const;
+const sections = [["overview","Overview"],["courses","My courses"],["timetable","Timetable"],["results","Results"],["finance","Finance"],["library","Digital library"]] as const;
 
 export default function StudentPortal() {
  return <main id="main" className={styles.portal}>
@@ -16,5 +16,6 @@ export default function StudentPortal() {
  <section id="timetable"><h2>Weekly timetable</h2><p><Link href="/student/timetable">Open full weekly timetable and deadlines</Link></p><div className={styles.grid}><article><small>Monday · 09:00</small><h3>Computing Fundamentals</h3><p>Sample lecture · Room A1</p></article><article><small>Wednesday · 11:00</small><h3>Applied Mathematics</h3><p>Sample tutorial · Room B2</p></article></div></section>
  <section id="results"><h2>Academic results</h2><p><Link href="/student/results">View academic records and transcript information</Link></p><p>No published results in this demonstration. Live results require authenticated access and institutional approval.</p></section>
  <section id="finance"><h2>Student finance</h2><p><Link href="/student/finance">View fee statements and payment history</Link></p><p>No live balance or payment facility is available in this demonstration.</p></section>
+ <section id="library"><h2>Digital library</h2><p>Discover open textbooks, research and technical learning resources.</p><Link href="/student/library">Explore digital library</Link></section>
  </div></main>;
 }
