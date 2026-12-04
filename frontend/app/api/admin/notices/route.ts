@@ -24,3 +24,12 @@ export async function POST(request:Request){
  const rows=await sql`SELECT teaching.admin_publish_notice(${actor.issuer},${actor.subject},${data.id}::uuid) AS published`;return rows[0]?.published?reply(200,{published:true}):reply(409,{error:"Notice unavailable or already published"});}
  return reply(400,{error:"Invalid request"});}catch{return reply(503,{error:"Notice operation unavailable"});}
 }
+
+export async function GET(){
+ if(process.env.PROLEARN_ADMIN_ENABLED!=="true"||process.env.PROLEARN_NOTICES_ENABLED!=="true")return reply(503,{error:"Unavailable"});
+ const token=(await cookies()).get("__Host-prolearn-admin")?.value;
+ const actor=token?await verifyAdminSession(token):null;
+ if(!actor)return reply(403,{error:"Forbidden"});
+ const url=process.env.NOTICE_WRITER_DATABASE_URL;if(!url)return reply(503,{error:"Unavailable"});
+ try{const sql=neon(url);const notices=await sql`SELECT * FROM teaching.admin_list_notices(${actor.issuer},${actor.subject},NULL::timestamptz)`;return reply(200,{notices,publicationEnabled:process.env.PROLEARN_NOTICE_PUBLICATION_ENABLED==="true"});}catch{return reply(503,{error:"Unavailable"});}
+}
