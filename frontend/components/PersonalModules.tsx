@@ -1,12 +1,13 @@
 "use client";
 import {useEffect,useState} from "react";
 import LessonAuthoring from "./LessonAuthoring";
+import StudentProgress from "./StudentProgress";
 type Module={class_id:string;module_id:string;code:string;title:string;credits:number|null};
 type Unit={unit_id:string;position:number;title:string;content:string};
 function LearningUnits({role,module}:{role:"student"|"lecturer";module:Module}){
  const [open,setOpen]=useState(false),[units,setUnits]=useState<Unit[]>([]),[state,setState]=useState<"loading"|"ready"|"error">("loading");
  useEffect(()=>{if(!open)return;const controller=new AbortController();setState("loading");setUnits([]);const params=new URLSearchParams({classId:module.class_id,moduleId:module.module_id});async function load(){try{const res=await fetch("/api/"+role+"/learning-units?"+params,{cache:"no-store",signal:controller.signal});if(!res.ok)throw Error();const data=await res.json();if(!Array.isArray(data.units))throw Error();if(!controller.signal.aborted){setUnits(data.units);setState("ready");}}catch{if(!controller.signal.aborted)setState("error");}}void load();return()=>controller.abort();},[open,role,module.class_id,module.module_id]);
- return <><button type="button" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>{open?"Hide learning content":"Open learning content"}</button>{open&&<div><p role="status">{state==="loading"?"Loading learning content…":state==="error"?"Content unavailable. Close and reopen to retry.":units.length===0?"No published learning units available.":units.length+" published units"}</p>{state==="ready"&&units.map(u=><details key={u.unit_id}><summary>{u.position}. {u.title}</summary><p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{u.content}</p></details>)}</div>}</>;
+ return <><button type="button" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>{open?"Hide learning content":"Open learning content"}</button>{open&&<div><p role="status">{state==="loading"?"Loading learning content…":state==="error"?"Content unavailable. Close and reopen to retry.":units.length===0?"No published learning units available.":units.length+" published units"}</p>{state==="ready"&&role==="student"&&<StudentProgress classId={module.class_id} moduleId={module.module_id} units={units}/>}{state==="ready"&&units.map(u=><details key={u.unit_id}><summary>{u.position}. {u.title}</summary><p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{u.content}</p></details>)}</div>}</>;
 }
 export default function PersonalModules({role}:{role:"student"|"lecturer"}){
  const [modules,setModules]=useState<Module[]>([]),[status,setStatus]=useState<"loading"|"ready"|"unavailable">("loading"),[query,setQuery]=useState(""),[revision,setRevision]=useState(0);
