@@ -1,0 +1,8 @@
+"use client";
+import {useEffect,useState} from "react";
+type Grade={assignment_id:string;title:string;points:number;max_points:number;feedback:string;released_at:string};
+export default function StudentGradebook({classId,moduleId}:{classId:string;moduleId:string}){
+ const [open,setOpen]=useState(false),[rows,setRows]=useState<Grade[]>([]),[status,setStatus]=useState(""),[ready,setReady]=useState(false),[revision,setRevision]=useState(0);
+ useEffect(()=>{if(!open)return;const c=new AbortController();setReady(false);setStatus("Loading results…");async function load(){try{const res=await fetch("/api/student/assignment-grades?"+new URLSearchParams({classId,moduleId}),{cache:"no-store",signal:c.signal});if(!res.ok)throw Error();const data=await res.json();if(!Array.isArray(data.grades))throw Error();if(!c.signal.aborted){setRows(data.grades);setReady(true);setStatus("");}}catch{if(!c.signal.aborted)setStatus("Results unavailable.");}}void load();return()=>c.abort();},[open,classId,moduleId,revision]);
+ return <section aria-label="My assignment grades"><button type="button" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>{open?"Hide grades":"My grades"}</button>{open&&<><h3>Released assignment results</h3><p role="status">{status}</p><button type="button" onClick={()=>setRevision(v=>v+1)}>Refresh grades</button>{ready&&<>{rows.length===0?<p>No released grades yet.</p>:rows.map(g=><article key={g.assignment_id}><h4>{g.title}</h4><p>{g.points} / {g.max_points} ({Math.round(g.points/g.max_points*100)}%)</p><p>Released {new Date(g.released_at).toLocaleString()}</p><h5>Lecturer feedback</h5><p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{g.feedback||"No written feedback."}</p></article>)}</>}</>}</section>;
+}
