@@ -1,0 +1,2 @@
+-- Run as migration owner after 0003. Raises on unexpected access.
+DO $$ BEGIN IF (SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='identity' AND c.relkind='r' AND c.relrowsecurity)=2 AND NOT has_schema_privilege('prolearn_catalogue_reader','identity','USAGE') AND NOT has_table_privilege('prolearn_catalogue_reader','identity.principals','SELECT') AND NOT has_table_privilege('prolearn_catalogue_reader','identity.role_assignments','INSERT') THEN RETURN; END IF; RAISE EXCEPTION 'Identity permission regression'; END $$;

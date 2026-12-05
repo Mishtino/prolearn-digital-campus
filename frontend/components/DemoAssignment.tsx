@@ -1,0 +1,6 @@
+"use client";
+import {useState} from "react";
+export default function DemoAssignment({title}:{title:string}){
+ const [draft,setDraft]=useState("");const [submitted,setSubmitted]=useState<string|null>(null);
+ return <div><h3>{title}</h3><p>Practice assignment · No official deadline or grade</p><p role="note">Use fictional content only. Nothing is uploaded or sent to a lecturer.</p>{submitted===null?<form onSubmit={e=>{e.preventDefault();if(draft.trim().length>=20)setSubmitted(draft.trim());}}><label htmlFor="practice-answer">Practice response (20–2000 characters)</label><textarea id="practice-answer" rows={6} required minLength={20} maxLength={2000} value={draft} onChange={e=>setDraft(e.target.value)} style={{display:"block",width:"100%",boxSizing:"border-box"}}/><p>{draft.length}/2000 characters</p><button type="submit" disabled={draft.trim().length<20}>Review practice response</button></form>:<div><p role="status">Practice response ready for review. Not submitted to the institution.</p><p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{submitted}</p><button type="button" onClick={()=>setSubmitted(null)}>Edit response</button> <button type="button" onClick={()=>{setDraft("");setSubmitted(null);}}>Discard response</button></div>}<p><small>Responses are temporary and disappear when the page reloads.</small></p></div>;
+}
