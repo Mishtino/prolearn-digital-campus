@@ -64,13 +64,13 @@ GRANT EXECUTE ON FUNCTION assessment.review_transcript_request(text,text,bigint,
 
 CREATE FUNCTION assessment.my_transcript_eligibility(p_issuer text,p_subject text)
 RETURNS TABLE(enrolment_id uuid,programme_title text)
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $$
  SELECT e.id,p.title FROM identity.principals i JOIN student_records.students s ON s.principal_id=i.id
  JOIN student_records.enrolments e ON e.student_id=s.id AND e.status IN ('active','completed')
  JOIN academic.programmes p ON p.id=e.programme_id
  WHERE i.active AND i.issuer=p_issuer AND i.subject=p_subject AND EXISTS(SELECT 1 FROM identity.role_assignments r WHERE r.principal_id=i.id AND r.role='student')
  ORDER BY p.title,e.created_at DESC;
-$;
+$$;
 REVOKE ALL ON FUNCTION assessment.my_transcript_eligibility(text,text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION assessment.my_transcript_eligibility(text,text) TO prolearn_assignment_student;
 \nCOMMIT;
