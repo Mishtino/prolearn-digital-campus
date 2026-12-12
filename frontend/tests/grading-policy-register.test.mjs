@@ -14,8 +14,8 @@ test("grading policy register exposes versions and configured grade bands",()=>{
  for(const field of ["programme_title","version","effective_from","status","grade_label","grade_points","is_pass"])assert.ok(s.includes(field),field);
 });
 test("admin grading policy UI uses a private endpoint and handles unavailable state",()=>{
- const route=read("../../app/api/admin/grading-policies/route.ts");
- const ui=read("../../components/GradingPolicies.tsx");
+ const route=read("../app/api/admin/grading-policies/route.ts");
+ const ui=read("../components/GradingPolicies.tsx");
  assert.ok(route.includes('Cache-Control":"private, no-store"'));
  assert.ok(route.includes("verifyAdminSession"));
  assert.ok(ui.includes('cache:"no-store"'));
