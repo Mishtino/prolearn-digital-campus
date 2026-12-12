@@ -1,0 +1,5 @@
+"use client";
+import {useState} from "react";
+import Link from "next/link";
+import {news} from "../lib/news";
+export default function NewsCentre(){const [category,setCategory]=useState("All updates");const categories=["All updates",...new Set(news.map(n=>n.category))];const matches=news.filter(n=>category==="All updates"||n.category===category);return <div className="news-centre"><div className="news-feature"><p className="eyebrow">INSTITUTIONAL DEVELOPMENT</p><h2>Building the future, one milestone at a time.</h2><p>Follow our planning and digital development journey. Official admissions and recruitment announcements will be published only when authorized.</p></div><h2>Development updates</h2><div className="programme-chips">{categories.map(c=><button key={c} type="button" aria-pressed={category===c} onClick={()=>setCategory(c)}>{c}</button>)}</div><p aria-live="polite">{matches.length} updates</p><div className="cards">{matches.map(n=><article key={n.slug}><p className="eyebrow">{n.category}</p><h3>{n.title}</h3><p>{n.summary}</p><Link href={"/news/"+n.slug}>Read update</Link></article>)}</div></div>}

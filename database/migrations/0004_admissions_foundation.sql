@@ -1,0 +1,10 @@
+BEGIN;
+CREATE SCHEMA admissions;
+REVOKE ALL ON SCHEMA admissions FROM PUBLIC;
+CREATE TABLE admissions.cycles (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, code text NOT NULL UNIQUE, opens_at timestamptz NOT NULL, closes_at timestamptz NOT NULL, status text NOT NULL DEFAULT 'planning' CHECK(status IN ('planning','open','closed')), CHECK(closes_at>opens_at));
+CREATE TABLE admissions.applications (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), principal_id uuid NOT NULL REFERENCES identity.principals(id), programme_id bigint NOT NULL REFERENCES academic.programmes(id), cycle_id bigint NOT NULL REFERENCES admissions.cycles(id), status text NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','submitted','under_review','accepted','rejected','withdrawn')), created_at timestamptz NOT NULL DEFAULT now(), UNIQUE(principal_id,programme_id,cycle_id));
+CREATE INDEX applications_cycle_status_idx ON admissions.applications(cycle_id,status);
+ALTER TABLE admissions.cycles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE admissions.applications ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON ALL TABLES IN SCHEMA admissions FROM PUBLIC;
+COMMIT;

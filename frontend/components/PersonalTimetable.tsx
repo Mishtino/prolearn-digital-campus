@@ -1,0 +1,11 @@
+"use client";
+import {useState,useEffect} from "react";
+type Session={session_id:string;class_code:string;room_code:string;starts_at:string;ends_at:string};
+function monday(){const now=new Date(Date.now()+7200000);now.setUTCDate(now.getUTCDate()-(now.getUTCDay()+6)%7);return now.toISOString().slice(0,10);}
+const fmt=(v:string)=>new Date(v).toLocaleString("en-GB",{timeZone:"Africa/Harare",weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+export default function PersonalTimetable({role}:{role:"student"|"lecturer"}){
+ const [week,W]=useState(monday),[rows,R]=useState<Session[]>([]),[status,S]=useState("Loading timetable…"),[retry,T]=useState(0);
+ useEffect(()=>{const controller=new AbortController();R([]);S("Loading timetable…");async function load(){try{const response=await fetch("/api/"+role+"/timetable?"+new URLSearchParams({week}),{cache:"no-store",signal:controller.signal});if(!response.ok)throw Error();const data=await response.json();if(controller.signal.aborted)return;R(data.sessions);S(data.sessions.length?"Timetable loaded.":"No sessions scheduled for this week.");}catch{if(!controller.signal.aborted)S("Timetable unavailable. Please retry.");}}void load();return()=>controller.abort();},[role,week,retry]);
+ function shift(days:number){const d=new Date(week+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+days);W(d.toISOString().slice(0,10));}
+ return <section aria-label="Personal timetable"><h2>My weekly timetable</h2><p>All times are Central Africa Time (CAT).</p><div><button type="button" onClick={()=>shift(-7)}>Previous week</button><label>Week starting <input type="date" value={week} onChange={e=>{if(e.target.value)W(e.target.value);}}/></label><button type="button" onClick={()=>shift(7)}>Next week</button><button type="button" onClick={()=>T(n=>n+1)}>Refresh</button></div><p role="status">{status}</p>{rows.length>0&&<div style={{overflowX:"auto"}}><table><thead><tr><th scope="col">Class</th><th scope="col">Room</th><th scope="col">Starts</th><th scope="col">Ends</th></tr></thead><tbody>{rows.map(s=><tr key={s.session_id}><td>{s.class_code}</td><td>{s.room_code}</td><td>{fmt(s.starts_at)}</td><td>{fmt(s.ends_at)}</td></tr>)}</tbody></table></div>}</section>;
+}
